@@ -10,22 +10,10 @@ local options = {
     typescriptreact = { "prettierd" },
     json = { "prettierd" },
     astro = { "prettierd" },
-    prisma = { "prismaFmt" },
+    prisma = { "lsp" },
     go = { "gofmt" },
   },
   formatters = {
-    prismaFmt = {
-      command = "npx",
-      args = { "prisma", "format" },
-      -- Alternatively if Prisma CLI is installed globally:
-      -- command = "prisma",
-      -- args = { "format" },
-      stdin = false,
-      cwd = require("conform.util").root_file {
-        "package.json",
-        "prisma/schema.prisma",
-      },
-    },
     prettier = {
       args = function(self, ctx)
         if vim.endswith(ctx.filename, ".astro") then
@@ -38,6 +26,10 @@ local options = {
             "prettier-plugin-tailwindcss",
           }
         end
+
+        if vim.endswith(ctx.filename, ".prisma") then
+          return { "--stdin-filepath", "$FILENAME", "--plugin", "prettier-plugin-prisma" }
+        end
         return { "--stdin-filepath", "$FILENAME", "--plugin", "prettier-plugin-tailwindcss" }
       end,
     },
@@ -46,7 +38,7 @@ local options = {
   format_on_save = {
     -- These options will be passed to conform.format()
     timeout_ms = 2000,
-    lsp_fallback = "fallback",
+    lsp_fallback = true,
   },
 }
 
